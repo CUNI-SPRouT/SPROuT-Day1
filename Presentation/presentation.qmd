@@ -1,0 +1,1891 @@
+---
+format: 
+  revealjs:
+    slide-number: true
+    theme: [default, custom_theme.scss]
+    embed-resources: true
+    preview-links: false
+    output-file: "presentation"
+    output-ext: "html"
+    include-in-header: "fonts-include.html"
+    highlight-style: github-light
+---
+
+```{r}
+#| label: setup
+#| include: false
+options(htmltools.dir.version = FALSE)
+knitr::opts_chunk$set(
+  fig.width = 7,
+  fig.height = 5,
+  fig.align = "center",
+  out.width = "100%"
+)
+
+if(!require("countdown")) install.packages("countdown")
+
+library(countdown)
+
+if (!require("here")) install.packages("here")
+
+library(here)
+
+here::i_am("Presentation/presentation.qmd")
+
+source(
+  here::here("R/00_Config_file.R")
+)
+
+path_materials <-
+  "Presentation/Materials"
+
+include_local_figure <- function(data_source) {
+  knitr::include_graphics(
+    path = here::here(
+      path_materials,
+      data_source
+    ),
+    error = TRUE
+  )
+}
+```
+
+```{r}
+#| label: dynamic link generation
+#| include: false
+project_name <- 
+  basename(here::here())
+
+# Create a cleaner display name for the lecture
+display_name <- 
+  gsub("SPROuT-", "", project_name) %>%
+  gsub("([0-9])", " \\1", .) %>%
+  toupper()
+
+# Create dynamic URLs
+github_url <- 
+  paste0(
+    "https://github.com/CUNI-SPRouT/",
+     project_name
+  )
+
+slides_url <- 
+  paste0(
+    "https://cuni-sprout.github.io/", 
+    project_name, "/"
+  )
+```
+
+
+# {.title}
+
+:::: {.columns}
+
+::: {.column width="30%"}
+:::
+
+::: {.column width="40%"}
+
+```{r}
+#| label: sprout-logo-title
+include_local_figure("Logos/sprout_logo_nobg.png")
+```
+
+:::
+
+::: {.column width="30%"}
+:::
+
+
+::::
+
+:::: {.r-hstack}
+::: {data-id="box1" style="background: `r sprout_cols['prussian_blue']`; width: 135px; height: 15px; margin: 0px;"}
+:::
+
+::: {data-id="box2" style="background: `r sprout_cols['moonstone']`; width: 405px; height: 15px; margin: 0px;"}
+:::
+
+::: {data-id="box3" style="background: `r sprout_cols['white']`; width: 225px; height: 15px; margin: 0px;"}
+:::
+
+::: {data-id="box4" style="background: `r sprout_cols['tea_green']`; width: 135px; height: 15px; margin: 0px;"}
+:::
+::::
+
+::: {.text-color-white .text-font-heading .text-size-heading1 .text-bold}
+`r display_name`
+:::
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="10%"}
+
+:::
+
+::: {.column width="90%" .text-right .text-size-body .text-bold}
+[👤](https://ondrejmottl.github.io/)Ondřej Mottl
+
+[Science Powered through Reproducibility, Openness, and Teamwork]{.text-color-black}
+
+[github.com/CUNI-SPROuT](https://github.com/CUNI-SPROuT)
+:::
+
+::::
+
+## This presentation {.title}
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="70%"}
+::: {.r-fit-text}
+[😸 Code on GitHub](`r github_url`)
+
+[🖥️ Slides](`r slides_url`)
+
+[![](https://img.shields.io/badge/License-All_Rights_Reserved-red.svg)](LICENSE)
+:::
+:::
+
+::: {.column width="30%"}
+```{r}
+#| label: qr_slides
+qr_slides <-
+  qrcode::qr_code(
+    slides_url,
+    ecl = "H"
+  )
+
+qrcode::generate_svg(
+  qrcode = qr_slides,
+  filename = here::here(path_materials, "QR/qr_slides.svg"),
+  foreground = sprout_cols['white'],
+  background = sprout_cols['asparagus']
+)
+
+include_local_figure("QR/qr_slides.svg")
+```
+:::
+
+::::
+
+
+## 🙋Hi! I am Ondřej Mottl {.text-center}
+
+:::: {.columns}
+
+::: {.column width="35%"}
+```{r}
+#| label: personal photo
+include_local_figure("About/head_photo.png")
+```
+
+:::
+
+::: {.column width="65%" .text-left}
+
+<br>
+
+🌿[Assistant Professor]{.text-highlight-prussian_blue} of [Vegetation Ecology]{.text-highlight-asparagus} at the [Department of Botany](https://natur.cuni.cz/en/biology/departments-and-work-places/department-of-botany)
+
+🧑‍💻 Head of the [Laboratory of Quantitative Ecology](https://ondrejmottl.github.io/lab/about_the_lab.html)
+
+♻️[Open Science Champion](https://openscience.cuni.cz/OSCIEN-161.html)
+
+🎩Secretary of the [Junior Faculty](https://natur.cuni.cz/en/research/junior-faculty)
+
+:::
+
+::::
+
+:::: {.columns}
+
+::: {.column width="8%"}
+:::
+
+::: {.column width="60%" .text-left .text-smaller}
+
+📧 Ondrej.mottl(at)gmail.com
+
+🦋 [ondrejmottl.bsky.social](https://bsky.app/profile/ondrejmottl.bsky.social)
+
+🐱 [Github](https://github.com/OndrejMottl)
+
+🆔 [ORCID](https://orcid.org/0000-0002-9796-5081)
+
+🌐 [Personal webpage](https://ondrejmottl.github.io/)
+:::
+
+::: {.column width="8%"}
+:::
+
+
+::: {.column width="22%"}
+
+```{r}
+#| label: linktree QR
+qr_personal_web <-
+  qrcode::qr_code(
+    "https://bit.ly/ondrej_mottl",
+    ecl = "H"
+  )
+
+qrcode::generate_svg(
+  qrcode = qr_personal_web,
+  filename = here::here(path_materials, "QR/qr_personal_web.svg"),
+  foreground = sprout_cols['black'],
+  background = sprout_cols['white']
+)
+
+include_local_figure("QR/qr_personal_web.svg")
+```
+
+:::
+
+::: {.column width="5%"}
+:::
+
+::::
+
+::: {.footer}
+photo by Vladimír Šigut (CUNI)
+:::
+
+## Research Focus & Tools {.text-center}
+
+<br>
+<br>
+
+:::: {.columns}
+
+::: {.column width="30%" .fragment}
+#### [Biodiversity patterns]{.text-highlight-prussian_blue} across scales
+
+```{r}
+#| label: biodiversity-patterns
+include_local_figure("AI_generated/biodiversity_nobg.png")
+```
+
+:::
+
+::: {.column width="3%"}
+:::
+
+::: {.column width="30%" .fragment}
+#### [Big data]{.text-highlight-asparagus} & [methods advancement]{.text-highlight-asparagus}
+
+```{r}
+#| label: big-data
+include_local_figure("AI_generated/big_data_nobg.png")
+```
+
+:::
+
+::: {.column width="3%"}
+:::
+
+::: {.column width="30%" .fragment}
+#### [Open Science]{.text-highlight-tea_green} & [reproducibility]{.text-highlight-tea_green}
+
+```{r}
+#| label: open-science
+include_local_figure("AI_generated/open_science_nobg.png")
+```
+
+:::
+
+::::
+
+::: {.footer}
+Images created by OpenAI GPT-5
+:::
+
+<!--- Slide: Key Active Projects--->
+
+## {.text-center}
+
+<!---BIODYNAMICS  --->
+
+:::: {.columns .fragment}
+
+::: {.column width="15%"}
+
+```{r}
+#| label: biodynamics-logo
+include_local_figure("Logos/logo_BIODYNAMICS.png")
+```
+
+:::
+
+::: {.column width="85%" .text-left}
+**[BIODYNAMICS]{.text-highlight-prussian_blue}** – Spatio-temporal dynamics of biotic interactions during the [Holocene]{.text-highlight-moonstone}
+
+:::{.text-smaller}
+[PI]{.text-highlight-black} | 2023–2027 | Funded by the [Czech Science Foundation (GAČR)](https://gacr.cz/en/)
+:::
+
+:::
+
+::::
+
+<!---FVP  --->
+
+:::: {.columns .fragment}
+
+::: {.column width="15%"}
+
+```{r}
+#| label: fvp-logo
+include_local_figure("Logos/logo_FVP.png")
+```
+
+:::
+
+::: {.column width="85%" .text-left}
+**[Functional Vegetation Paleoecology]{.text-highlight-prussian_blue}** – Using [past vegetation data]{.text-highlight-moonstone} to anticipate climate impacts
+
+:::{.text-smaller}
+[PI]{.text-highlight-black} | 2025–2029 | Funded by the [PRIMUS program of Charles University](https://cuni.cz/UKEN-1.html) 
+:::
+
+:::
+
+::::
+
+<!---MEMELAND  --->
+
+:::: {.columns .fragment}
+
+::: {.column width="15%"}
+
+```{r}
+#| label: memeland-logo
+include_local_figure("Logos/logo_MEMELAND.png")
+```
+
+:::
+
+::: {.column width="85%" .text-left}
+**[MEMELAND]{.text-highlight-prussian_blue}** – Molecular Ecology of [Medieval]{.text-highlight-moonstone} European Landscapes
+
+:::{.text-smaller}
+[Partner]{.text-highlight-asparagus} | 2025–2031 | Funded by the [ERC Synergy Grant](https://erc.europa.eu/funding/synergy-grants)
+:::
+
+:::
+
+::::
+
+<!---PalaeOpen --->
+
+:::: {.columns .fragment}
+
+::: {.column width="15%"}
+
+```{r}
+#| label: palaeopen-logo
+include_local_figure("Logos/PalaeOpen_logo.png")
+```
+
+:::
+
+::: {.column width="85%" .text-left}
+**[PalaeOpen]{.text-highlight-prussian_blue}** – Open [Palaeoecological Data]{.text-highlight-moonstone} 
+
+:::{.text-smaller}
+[Steering Committee Member]{.text-highlight-tea_green} | 2025-2029 | Funded by the [COST Action](https://www.cost.eu/actions/CA20129/)
+:::
+
+:::
+
+::::
+
+::: {.footer}
+Key Active Projects
+:::
+
+# [About the course]{.bold .r-fit-text} {.title}
+
+## Course Objectives
+
+:::: {.columns}
+
+::: {.column width="45%" .incremental}
+
+### 🎯 **Main Topics**
+
+1. [Reproducibility]{.text-highlight-prussian_blue} in science & [Open Science]{.text-highlight-prussian_blue} practices
+2. [Collaboration]{.text-highlight-asparagus} and [Project Management]{.text-highlight-asparagus}
+3. [Dissemination]{.text-highlight-tea_green} and [Communication]{.text-highlight-tea_green} of scientific results
+
+:::
+
+::: {.column width="55%" .incremental}
+
+### ✅ **By the end, you'll be able to:**
+
+- Structure and manage research projects for maximum reproducibility.
+- Write clean, transparent, and maintainable code using R and tidyverse principles.
+- Apply version control through Git and GitHub effectively.
+- Collaborate within research teams using project management tools.
+- Publish reproducible outputs using Quarto and share them openly following FAIR principles.
+
+:::
+
+::::
+
+## Course Structure
+
+<br>
+
+::: {.incremental}
+1. **Day 1** (*26.1*): **ORGANISE** (*Lay the foundations for tidy, reproducible research*)
+2. **Day 2** (*27.1*): **ANALYSE** (*Write readable, transparent, scalable, and maintainable code*)
+3. **Day 3** (*28.1*): **SAVE** (*Never lose your work again*)
+4. **Day 4** (*29.1*): **COLLABORATE** (*Work smarter together*) 
+5. **Day 5** (*30.1*): **PUBLISH** (*Communicate your work transparently and reproducibly*) 
+:::
+
+## [Exercise]{.text-size-heading2 .text-center} {.exercise .text-center}
+
+**Speed dating** 
+
+::: {.blockquote}
+
+30 sec per person (!), each person say:
+
+1. What is your name and background?
+2. What do you expect to gain most from this course?
+3. What are your biggest concerns?
+
+:::
+
+Example: “*I’m Maria from Botany. I am looking forward to get better at coding but I am also a bit nervous about showing my code to others.*”
+
+Next person repeats “*This is Maria,...*” and THEN tell about him/her
+
+`r countdown(minutes = 5)`
+
+## House keeping
+
+::: {.fragment .incremental }
+### Materials
+
+- All materials (including presentations) will be available to you via [SPROuT GitHub](https://github.com/CUNI-SPRouT).
+- In a moment, I will show you how to access them.
+:::
+
+::: {.fragment .incremental }
+### Communication
+
+- You can use email [ondrej.mottl(at)natur.cuni.cz]{.text-highlight-prussian_blue} to contact me.
+- We will be using [GitHub Discussions](https://github.com/orgs/CUNI-SPRouT/discussions) Forum for most of the communication (I will explain later).
+:::
+
+## House keeping - Evaluation
+
+You will be evaluated based on:
+
+::: {.incremental}
+
+1. [Attendance]{.text-highlight-prussian_blue} - 7/10 sessions minimum.
+2. [Learning Diaries]{.text-highlight-asparagus}
+    - there is a [template available on GitHub](https://github.com/orgs/CUNI-SPRouT/discussions/2)
+    - Deadline: 2 weeks after the course. 
+
+:::
+
+## Today Agenda {auto-animate=true}
+
+::: {.incremental}
+
+Morning Session:
+
+- Course overview
+- Showcase of what you will be able to achieve by the end of the course
+
+Afternoon Session:
+
+- Reproducibility
+- Compartmentation
+:::
+
+## Today Agenda {auto-animate=true}
+
+Morning Session:
+
+- ~~Course overview~~ (✔) 
+- Showcase of what you will be able to achieve by the end of the course
+
+Afternoon Session:
+
+- Reproducibility
+- Compartmentation
+
+# [Showcase]{.bold .r-fit-text} {.title}
+
+## The Goal of this session
+
+<br>
+
+::: {.blockquote}
+You will create a publication-ready HTML report with predicted distribution of a species across Czechia using Species Distribution Modelling (SDM).
+:::
+
+::: {.fragment .text-center .r-fit-text} 
+🫣🫣🫣
+:::
+
+
+## [GitHub]{.r-fit-text} {.subtitle}
+
+## GitHub
+
+* host server
+* store (git) the data
+* project management, collaboration, publishing
+
+```{r}
+#| label: github-logo
+include_local_figure("Logos/Github-desktop-logo-symbol.svg.png")
+```
+
+## Creating an Account
+
+You will need a [GitHub account]{.text-highlight-prussian_blue}.
+
+It is super easy to create one—just go to [GitHub.com](https://github.com/) and follow the instructions.
+
+<br>
+
+::: {.fragment .incremental}
+### Some tips
+
+* Use a professional username, preferably your name
+* Use university/science institute email address
+  * You can gain acces to [GitHub Education](https://education.github.com/), e.g.free GitHub Student Developer Pack!
+:::
+
+## [Exercise]{.text-size-heading2} {.exercise .text-center}
+
+<br>
+
+::: {.blockquote}
+1. Create a GitHub account
+:::
+
+`r countdown(minutes = 5)`
+
+## Discussions
+
+Project-specific space for [communication]{.text-highlight-prussian_blue} on GitHub.
+
+::: {.text-center .text-smaller}
+*Image not reproduced in this archive copy (third-party material). Source: [GitHub, Discussions feature page](https://github.com/features/discussions)*
+:::
+
+::: {.footer}
+[GitHub Docs](https://github.com/features/discussions)
+:::
+
+## Discussions
+
+:::: {.columns}
+
+::: {.column width="50%"}
+Threads
+
+::: {.text-center .text-smaller}
+*Image not reproduced in this archive copy (third-party material). Source: [GitHub, Discussions feature page](https://github.com/features/discussions)*
+:::
+
+:::
+
+::: {.column width="49%" .fragment}
+Polls
+  
+::: {.text-center .text-smaller}
+*Image not reproduced in this archive copy (third-party material). Source: [GitHub, Discussions feature page](https://github.com/features/discussions)*
+:::
+
+:::
+
+::::
+
+::: {.footer}
+[GitHub Docs](https://github.com/features/discussions)
+:::
+
+## [Exercise]{.text-size-heading2} {.exercise .text-center}
+
+::: {.blockquote}
+1. Open [SPROuT GitHub - Comment with your name here!](https://github.com/orgs/CUNI-SPRouT/discussions/10) and write your name!
+:::
+
+`r countdown(minutes = 5)`
+
+## [The course materials]{.r-fit-text} {.subtitle .text-center}
+
+## Course materials
+
+If you comment on the GH Discussion, you should receive an email to accept the invitation to CUNI-SPROuT. 
+
+After that, materials will be available on [SPROuT GitHub](https://github.com/orgs/CUNI-SPRouT/repositories).
+
+## Download the materials
+
+- To get the entire lesson, click on the green button [Code]{.text-highlight-asparagus} and choose [Download ZIP]{.text-highlight-prussian_blue}.
+
+- To see a presentation, in the `Presentation` folder in a specific repository, open the `presentation.html` file. You can download it as an individual file.
+
+## [Note on practical exercises]{.r-fit-text} {.subtitle}
+
+::: {.text-center .text-smaller}
+*Image not reproduced in this archive copy (third-party material). Source: [Monkey see, monkey do, by adiasarahma (DeviantArt)](https://www.deviantart.com/adiasarahma/)*
+:::
+
+::: {.footer}
+[image by adiasarahma](https://www.deviantart.com/adiasarahma/)
+:::
+
+## [Practical Exercise]{.text-size-heading2} {.exercise .text-center}
+
+<br>
+
+::: {.blockquote}
+1. Download and [this presentation](`r github_url`)
+2. Download the whole project of [Showcase](https://github.com/CUNI-SPRouT/Showcase)
+:::
+
+`r countdown(minutes = 10)`
+
+## [R]{.bold .r-fit-text} {.subtitle .text-center}
+
+## R is ...
+
+- A programming language for [statistical]{.text-highlight-prussian_blue} computing and graphics
+- Widely used in academia and industry
+- [Open-source]{.text-highlight-asparagus} and free to use
+- Highly extensible with packages
+- Supported by a large and [active community]{.text-highlight-tea_green}
+
+## GUI {.text-center}
+
+**GUI** = [G]{.text-highlight-prussian_blue}raphical [U]{.text-highlight-prussian_blue}ser [I]{.text-highlight-prussian_blue}nterface
+
+The choice is yours!
+
+:::: {.columns}
+
+::: {.column width="40%" .text-center}
+
+<br>
+<br>
+
+```{r}
+#| label: rstudio-logo
+#| fig-width: 1
+#| fig-height: 1
+include_local_figure("Logos/RStudio_logo_flat.svg.png")
+```
+
+### [RStudio](https://rstudio.com/) 
+:::
+
+::: {.column width="30%" .text-center}
+```{r}
+#| label: VSCode-logo
+#| fig-width: 1
+#| fig-height: 1
+include_local_figure("Logos/VSCode_logo.svg.png")
+```
+
+### [VS Code](https://code.visualstudio.com/)
+:::
+
+::: {.column width="30%" .text-center}
+```{r}
+#| label: positron-logo
+#| fig-width: 1
+#| fig-height: 1
+include_local_figure("Logos/positron_logo.png")
+```
+
+### [Positron](https://positron.posit.co/)
+:::
+
+::::
+
+## RStudio IDE
+
+```{r}
+#| label: rstudio-ide
+#| fig-width: 1
+#| fig-height: 1
+include_local_figure("Printscreens/RStudio_IDE_screenshot.png")
+```
+
+::: footer
+[wiki](https://en.wikipedia.org/wiki/RStudio)
+:::
+
+## 📝 **Source Panel**
+
+<br>
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%" .incremental}
+
+- Write and edit your R scripts
+- Save your code for later
+- Syntax highlighting & autocomplete
+
+:::
+
+::: {.column width="50%" }
+
+```{r}
+#| label: rstudio-ide-cut_1
+#| fig-width: 1
+#| fig-height: 1
+include_local_figure("Printscreens/RStudio_IDE_screenshot-cut_1.png")
+```
+
+:::
+
+::::
+
+## 💻 **Console Panel** 
+
+<br>
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%" .incremental}
+
+- Interactive R session
+- See output and results
+- Quick calculations
+
+:::
+
+::: {.column width="50%" }
+
+```{r}
+#| label: rstudio-ide-cut_2
+#| fig-width: 1
+#| fig-height: 1
+include_local_figure("Printscreens/RStudio_IDE_screenshot-cut_2.png")
+```
+
+:::
+
+::::
+
+## 🗂️ **Environment Panel**
+
+<br>
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%" .incremental}
+
+- Variables in memory
+- Data objects
+- History of commands
+- Version control (git)
+
+:::
+
+::: {.column width="50%" }
+
+```{r}
+#| label: rstudio-ide-cut_3
+#| fig-width: 1
+#| fig-height: 1
+include_local_figure("Printscreens/RStudio_IDE_screenshot-cut_3.png")
+```
+
+:::
+
+::::
+
+## 📊 **Files/Plots Panel**
+
+<br>
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%" .incremental}
+
+- File browser
+- Plot output
+- Package management
+- Help documentation
+
+:::
+
+::: {.column width="50%" }
+
+```{r}
+#| label: rstudio-ide-cut_4
+#| fig-width: 1
+#| fig-height: 1
+include_local_figure("Printscreens/RStudio_IDE_screenshot-cut_4.png")
+```
+
+:::
+
+::::
+
+## Navigation Tips
+
+:::: {.columns}
+
+::: {.column width="65%" .incremental}
+
+### ⌨️ **Keyboard Shortcuts**
+
+- `Ctrl + Enter`: Run current line/selection
+- `Ctrl + Shift + Enter`: Run entire script
+- `Ctrl + L`: Clear console
+- `Tab`: Autocomplete
+- `Ctrl + ↑`: Command history
+  
+:::
+
+::: {.column width="35%" .fragment}
+
+### 🎨 **Customization**
+
+- Tools → Global Options
+- Appearance themes
+- Panel layout
+- Code display options
+
+:::
+
+::::
+
+## [Practical Exercise]{.text-size-heading2} {.exercise .text-center}
+
+<br>
+
+::: {.blockquote}
+1. Use keyboard shortcuts to run code in the console
+2. Customize RStudio appearance (theme, font size)
+:::
+
+`r countdown(minutes = 5)`
+
+
+## Install/Update R
+
+:::: {.columns}
+
+::: {.column width="70%"}
+Make sure you have the latest version of R installed. You can check the version by running:
+
+```{r}
+#| label: r-version
+#| echo: true
+#| eval: false
+R.version.string
+#> [1] "R version 4.4.1 (2025-06-14, Race for Your Life) "
+```
+
+Install the newest version of R from [CRAN](https://cran.r-project.org/).
+:::
+
+::: {.column width="30%"}
+
+```{r}
+#| label: r-logo
+#| fig-width: 1
+#| fig-height: 1
+knitr::include_graphics("https://upload.wikimedia.org/wikipedia/commons/1/1b/R_logo.svg")
+```
+:::
+::::
+
+### Bonus
+
+Check out [{updateR}](https://www.danieldsjoberg.com/updater/) package to update R and all installed packages.
+
+## Install/Update RStudio
+
+Make sure you have the latest version of RStudio installed. You can check the version by running:
+
+```{r}
+#| label: rstudio-version
+#| echo: true
+#| eval: false
+rstudioapi::versionInfo()$version
+```
+
+You can download the newest version of RStudio from [RStudio website](https://rstudio.com/products/rstudio/download/).
+
+```{r}
+#| label: rstudio-logo-2
+include_local_figure("Logos/RStudio_logo_flat.svg.png")
+```
+
+## {usethis} package
+
+:::: {.columns}
+
+::: {.column width="65%"}
+The [{usethis} package](https://usethis.r-lib.org/index.html) is a collection of functions that help automate package and project setup tasks.
+
+Install the package by running:
+```{r}
+#| label: usethis-install
+#| echo: true
+#| eval: false
+install.packages("usethis")
+```
+
+:::
+
+::: {.column width="30%"}
+```{r}
+#| label: usethis-logo
+#| fig-width: 1
+#| fig-height: 1
+knitr::include_graphics("https://usethis.r-lib.org/logo.png")
+```
+:::
+
+:::: 
+
+## [Practical Exercise]{.text-size-heading2} {.exercise .text-center}
+
+:::{.blockquote}
+1. Check the version of R and RStudio
+2. Install the [{usethis} package](https://usethis.r-lib.org/index.html)
+:::
+
+`r countdown(minutes = 10)`
+
+## [Showcase project]{.r-fit-text} {.subtitle}
+
+## [Showcase Exercise]{.text-size-heading2} {.exercise .text-center}
+
+:::{.blockquote}
+1. Open the Showcase project in RStudio
+2. Select the species of your interest in the `R/Run_project.R` script
+3. Run (Source) the `R/Run_project.R` script to generate the report
+4. Open the generated HTML report in your web browser (`Outputs/Showcase_Report.html`)
+5. Post picture of your report to [SPROuT GitHub - Day 1 Discussion](https://github.com/orgs/CUNI-SPRouT/discussions/11)
+:::
+
+`r countdown(minutes = 30)`
+
+# [Afternoon]{.bold .r-fit-text} {.title}
+
+## What we'll cover in the afternoon
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="45%" .incremental}
+
+### 🎯 **Main Topics**
+
+- Reproducibility and Open Science
+- Projects
+- Self-containedness
+
+:::
+
+::: {.column width="55%" .incremental}
+
+### ✅ **By the end, you'll be able to:**
+
+- Understand the importance of reproducibility in research
+- Implement best practices for project organization
+- Create self-contained R scripts and projects
+
+:::
+::::
+
+# [Reproducibility]{.bold .r-fit-text} {.title}
+
+## [Discussion]{.text-size-heading2} {.exercise .text-center}
+
+:::{.blockquote}
+1. Have you heard about Reproducibility crisis? 
+2. What does it mean?
+:::
+
+`r countdown(minutes = 5)`
+
+## Research cycle
+
+```{r}
+#| label: research cycle
+include_local_figure("Scriberia/ResearchCycle.jpg")
+```
+
+::: {.footer}
+[This image was created by Scriberia for The Turing Way community and is used under a CC-BY licence](https://zenodo.org/doi/10.5281/zenodo.3332807)
+:::
+
+## Reproducibility crisis
+
+::: {.text-center .text-smaller}
+*Image not reproduced in this archive copy (third-party material). Source: [Baker M. (2016) 1,500 scientists lift the lid on reproducibility. Nature 533: 452](https://doi.org/10.1038/533452a)*
+:::
+
+::: {.footer}
+[Baker, Monya. "1,500 scientists lift the lid on reproducibility." Nature 533, no. 7604 (2016).](https://doi.org/10.1038/533452a)
+:::
+
+## Reproducibility crisis
+
+::: {.text-center .text-smaller}
+*Image not reproduced in this archive copy (third-party material). Source: [Baker M. (2016) 1,500 scientists lift the lid on reproducibility. Nature 533: 452](https://doi.org/10.1038/533452a)*
+:::
+
+::: {.footer}
+[Baker, Monya. "1,500 scientists lift the lid on reproducibility." Nature 533, no. 7604 (2016).](https://doi.org/10.1038/533452a)
+:::
+
+## Evolution
+
+```{r}
+#| label: evolution
+include_local_figure("Scriberia/openresearch.jpg")
+```
+
+::: {.footer}
+[This image was created by Scriberia for The Turing Way community and is used under a CC-BY licence](https://zenodo.org/doi/10.5281/zenodo.3332807)
+:::
+
+## [Open Science]{.bold .r-fit-text} {.subtitle}
+
+## [Practical Exercise]{.text-size-heading2} {.exercise .text-center}
+
+In groups of three:
+
+::: {.blockquote}
+1. Go to [MindMeister](https://www.mindmeister.com/) and make a mind map of what Open Science means to you.
+2. Save it as a picture.
+3. Post it to [SPROuT GitHub - Day 1 Discussion](https://github.com/orgs/CUNI-SPRouT/discussions/11).
+:::
+
+`r countdown(minutes = 10)`
+
+## Open Science
+
+```{r}
+#| label: open-science-unesco
+include_local_figure("OpenScience/UNESCO-Open_science-pillars-en.png")
+```
+
+::: {.footer}
+[UNESCO (2022). Understanding open science — Factsheet — SC-PBS-STIP/2022/OST/1.](https://doi.org/10.54677/UTCD9302)
+:::
+
+## A better view
+
+```{r}
+#| label: open-science-taxonomy
+include_local_figure("OpenScience/os_taxonomy.png")
+```
+
+::: {.footer}
+[https://www.fosteropenscience.eu/](https://www.fosteropenscience.eu/)
+:::
+
+## The Journey
+
+```{r}
+#| label: open-science-journey
+include_local_figure("Scriberia/ReproducibleJourney.jpg")
+```
+
+::: {.footer}
+[This image was created by Scriberia for The Turing Way community and is used under a CC-BY licence](https://zenodo.org/doi/10.5281/zenodo.3332807)
+:::
+
+<!--- It can be expanded with slides from last year describing each individual section ---> 
+
+## Reproducibility ?
+
+::::: {.columns}
+
+:::: {.column width="60%"}
+
+::: {.text-center .text-smaller}
+*Image not reproduced in this archive copy (third-party material). Source: [meme from makeameme.org](https://media.makeameme.org/created/one-does-not-50b8331726)*
+:::
+
+::::
+
+:::: {.column width="40%"}
+
+<br>
+
+Unknown author
+
+::: {.blockquote .text-center}
+
+I was able to reproduce my results on [my computer/machine]{.text-highlight-prussian_blue}. Can I consider my work [**reproducible**]{.text-highlight-asparagus}?
+
+:::
+::::
+:::::
+
+::: footer
+[makeameme.org](https://media.makeameme.org/created/one-does-not-50b8331726)
+:::
+
+## Reproducibility
+
+```{r}
+#| label: reproducibility
+include_local_figure("Scriberia/ReproducibleDefinitionGrid.jpg")
+```
+
+::: footer
+[This image was created by Scriberia for The Turing Way community and is used under a CC-BY licence](https://zenodo.org/doi/10.5281/zenodo.3332807)
+:::
+
+## Time to change
+
+```{r}
+#| label: culture-shift
+include_local_figure("Scriberia/CultureShift.jpg")
+```
+
+::: footer
+[This image was created by Scriberia for The Turing Way community and is used under a CC-BY licence](https://zenodo.org/doi/10.5281/zenodo.3332807)
+:::
+
+## It is a spectrum
+
+```{r}
+#| label: rep-spectrum
+knitr::include_graphics("https://raps-with-r.dev/images/repro_spectrum.png")
+```
+
+:::{.footer}
+[Roger D. Peng ,Reproducible Research in Computational Science.Science334,1226-1227(2011).DOI:10.1126/science.1213847](https://doi.org/10.1126/science.1213847)
+:::
+
+## [Game]{.text-size-heading2} {.exercise .text-center}
+
+Lets make a gradient of reproducibility for your own research!
+
+### The room
+
+:::{.blockquote}
+
+- one axis: How reproducible is your research?
+- second axis: How much are you willing to improve it?
+
+:::
+
+::: {.fragment}
+- what can we do to [improve]{.text-highlight-prussian_blue} it?
+:::
+
+`r countdown(minutes = 5)`
+
+## It is a spectrum
+
+::: {.text-center .text-smaller}
+*Image not reproduced in this archive copy (third-party material). Source: [Aalto University, Getting started with reproducibility in research](https://www.aalto.fi/en/open-science-and-research/getting-started-with-reproducibility-in-research)*
+:::
+
+::: footer
+[Getting started with reproducibility in research!](https://www.aalto.fi/en/open-science-and-research/getting-started-with-reproducibility-in-research)
+:::
+
+# [Compartmentation]{.bold .r-fit-text} {.title}
+
+## Making a Paper (Compendium)
+
+:::: columns
+::: {.column width="60%"}
+
+```{r}
+#| label: compendium
+include_local_figure("Scriberia/ResearchCompendium.jpg")
+```
+
+:::
+
+::: {.column width="40%" .text-center}
+
+<br>
+<br>
+
+**[Project]{.text-highlight-prussian_blue}**-oriented structure
+
+Each course/thesis/paper/... is a single project
+
+:::
+::::
+
+::: footer
+[This image was created by Scriberia for The Turing Way community and is used under a CC-BY licence](https://zenodo.org/doi/10.5281/zenodo.3332807)
+:::
+
+## Project communication plan
+
+::: {.text-center .text-smaller}
+*Image not reproduced in this archive copy (third-party material). Source: [Planio blog](https://plan.io/blog/)*
+:::
+
+More on that on Day 5!
+
+::: footer
+[Plan.io](https://plan.io/blog/)
+:::
+
+## Project structure
+
+```{r}
+#| label: file-management
+include_local_figure("Scriberia/file-management-manual-with-text.jpg")
+```
+
+::: footer
+[This image was created by Scriberia for The Turing Way community and is used under a CC-BY licence](https://zenodo.org/doi/10.5281/zenodo.3332807)
+:::
+
+## Project structure {auto-animate="true"}
+
+```{r}
+#| eval: false
+#| echo: true
+# .
+# └─my_awesome_project/
+#   ├─ Data/
+#   ├─ Outputs/
+#   ├─ R/
+#   ├─ README.md
+#   ├─ LICENSE
+#   └─ [project name].Rproj
+```
+
+## Project structure {auto-animate="true"}
+
+```{r}
+#| eval: false
+#| echo: true
+# .
+# └─my_awesome_project/
+#   ├─ Data/
+#   |   ├─ Input/
+#   |   ├─ Processed/
+#   |   └─ Temp/
+#   ├─ Outputs/
+#   |   ├─ Data/
+#   |   ├─ Figures/
+#   |   └─ Tables/
+#   ├─ R/
+#   |   ├─ ___Init_project___.R
+#   |   ├─ 00_Config_file.R
+#   |   ├─ 01_Data_processing/
+#   |   ├─ 02_Main_analyses/
+#   |   ├─ 03_Supplementary_analyses/
+#   |   ├─ Functions/
+#   |       └─ example_fc.R
+#   ├─ README.md
+#   ├─ LICENSE
+#   └─ [project name].Rproj
+```
+
+## Project structure {auto-animate="true"}
+
+```{r}
+#| eval: false
+#| echo: true
+# .
+# └─my_awesome_project/
+#   ├─ Data/
+#   ├─ Outputs/
+#   ├─ R/
+#   |   ├─ ___Init_project___.R
+#   |   ├─ 00_Config_file.R
+#   |   ├─ 00_Master.R
+#   |   ├─ 01_Data_processing/
+#   |   |   ├─ 01_Prepare_pollen_data.R
+#   |   |   └─ 01_Download_terrain_data.R
+#   |   ├─ 02_Main_analyses/
+#   |   |   ├─ 01_Vegetation_history/
+#   |   |   |   ├─ 01_Estimate_dissimilarty.R
+#   |   |   |   └─ 02_Summarise_dissimilarity.R
+#   |   |   ├─ 02_Rate_of_change/
+#   |   |   |   ├─ 01_Roc_estimation.R
+#   |   |   |   ├─ 02_Roc_interpolation.R
+#   |   |   ├─ 03_Temporal_patters_of_groups/
+#   |   |   |   ├─ 01_Define_groups.R
+#   |   |   |   ├─ 02_Temporal_patterns_of_groups.R
+#   |   |   └─ 04_Visualisation/
+#   |   ├─ 03_Supplementary_analyses/
+#   |   └─ Functions/
+#   ├─ README.md
+#   ├─ LICENSE
+#   └─ [project name].Rproj
+```
+
+## How many R scripts?
+
+<br>
+
+::: {.blockquote}
+Why not just one big R script for the whole project?
+:::
+
+::: {.incremental}
+
+- many small scripts are easier to navigate
+- each script has a **specific purpose** ([one script == one task]{.text-highlight-prussian_blue})
+- works well with version control (more on that later)
+- split structure allows working in parallel with others
+
+:::
+
+## [Discussion]{.text-size-heading2} {.exercise .text-center}
+
+<br>
+
+::: {.blockquote}
+* What is your current project structure?
+* What benefits do you think it has?
+* How do you organize your R scripts?
+:::
+
+`r countdown(minutes = 5)`
+
+## RStudio Projects
+
+[**R-studio**]{.text-highlight-prussian_blue} is using [Projects]{.text-highlight-asparagus} already by default
+
+<br>
+
+```{r}
+#| label: rstudio-project
+knitr::include_graphics("https://ecorepsci.github.io/reproducible-science/img/rstudio-project.jpg")
+```
+
+
+::: footer
+[Reproducible Data Science](https://ecorepsci.github.io/reproducible-science/index.html)
+:::
+
+## What is an R Project?
+
+:::: {.columns}
+
+::: {.column width="50%" .incremental}
+
+### 📁 **Self-Contained Workspace**
+
+- `.Rproj` file in root directory
+- Isolated working directory
+- Integration with other software (e.g., Git)
+
+:::
+
+::: {.column width="50%" .incremental}
+
+### 🎯 **Benefits**
+
+- **Isolation**: No interference between projects
+- **Organization**: Clear folder structure
+- **Reproducibility**: Relative file paths 
+- **Version Control**: Git integration
+
+:::
+
+::::
+
+## [Practical Exercise]{.r-fit-text} {.exercise .text-center}
+
+<br>
+
+::: {.blockquote}
+1. Create a new (RStudio) project
+2. Switch between projects
+:::
+
+`r countdown(minutes = 5)`
+
+## [File Paths & the `{here}` Package]{.bold .r-fit-text} {.subtitle}
+
+## Working Directory
+
+:::: columns
+::: {.column width="55%" }
+<br>
+<br>
+
+[@JennyBryan](https://twitter.com/JennyBryan):
+
+::: {.blockquote}
+If the first line of your R script is
+
+```{r}
+#| label: jenny-quote
+#| eval: false
+#| echo: true
+#| code-line-numbers: false
+setwd("C:\Users\jenny\path\that\only\I\have")
+```
+
+I will come into your office and **SET YOUR COMPUTER ON FIRE** 🔥.
+:::
+:::
+
+::: {.column width="45%" .fragment}
+```{r}
+#| label: here-here
+include_local_figure("Packages/here_pkg.png")
+```
+
+The [{here} package](https://here.r-lib.org/) is up for rescue! 
+:::
+::::
+
+::: footer
+Artwork by [@allison_horst](https://twitter.com/allison_horst)
+:::
+
+
+## The Path Problem
+
+<br>
+
+:::: {.columns}
+
+::: {.column width="50%" .fragment}
+
+### ❌ **What Goes Wrong**
+
+```r
+# This breaks on other computers:
+setwd("C:/Users/John/Documents/Project")
+data <- read.csv("../data/file.csv")
+
+# Different on Mac/Linux:
+setwd("/Users/john/Documents/Project")
+
+# Fragile and non-reproducible
+source("C:/path/to/my/script.R")
+```
+:::
+
+::: {.column width="50%" .fragment .incremental}
+
+### 😱 **Common Issues**
+
+- Code breaks on different computers
+- Collaborators can't run your code
+- Different operating systems
+- Moving project folders
+:::
+
+::::
+
+## [Exercise]{.text-size-heading2} {.exercise .text-center}
+
+::: {.blockquote}
+1. Install the [{here} package](https://here.r-lib.org/)
+2. Run `here::here()` in the console to see your current working directory
+3. Try running `here::here("Data/Input/Raw.csv")`.
+4. Does it look different on your partner's computer?
+5. What is the difference between `Data/Input/Raw.csv` and `here::here("Data/Input/Raw.csv")` below?
+:::
+
+`r countdown(minutes = 5)`
+
+:::: {.columns}
+
+::: {.column width="50%"}
+```{r}
+#| label: here-exercise_a
+#| eval: false
+#| echo: true
+data_raw <- 
+  read.csv("Data/Input/Raw.csv") 
+
+```
+:::
+
+::: {.column width="50%"}
+
+```{r}
+#| label: here-exercise_b
+#| eval: false
+#| echo: true
+data_raw <- 
+  read.csv(
+    here::here("Data/Input/Raw.csv")
+  )
+```
+
+:::
+
+::::
+
+## Exercise - rewrite the code using `{here}`
+
+`r countdown(minutes = 5)`
+
+:::: {.columns}
+
+::: {.column width="60%"}
+
+```{r}
+#| label: here-exercise
+#| eval: false
+#| echo: true
+#| code-line-numbers: false
+# original code
+data <- 
+  read.csv(
+    "C:/Users/jenny/path/that/only/I/have/Data/file.csv"
+  )
+
+source(
+  "C:/Users/jenny/path/that/only/I/have/R/functions.R"
+)
+```
+
+:::
+
+::: {.column width="40%" .fragment}
+
+```{r}
+#| label: here-exercise-solution
+#| eval: false
+#| echo: true
+#| code-line-numbers: false
+# solution
+library(here)
+
+data <- 
+  read.csv(
+    here::here(
+      "Data/file.csv"
+    )
+  )
+
+source(
+  here::here(
+    "R/functions.R"
+  )
+)
+```
+
+:::
+
+::::
+
+## Self-containedness
+
+R needs to have the [environment]{.text-highlight-prussian_blue} set up correctly to run the code!
+
+This includes the [packages]{.text-highlight-asparagus} used in the code.
+
+::: {.text-center .text-smaller}
+*Image not reproduced in this archive copy (third-party material). Source: [Tutorials for BIOL202 (UBC Okanagan)](https://ubco-biology.github.io/BIOL202/could-not-find-function.html)*
+:::
+
+::: footer
+[Tutorials for BIOL202](https://ubco-biology.github.io/BIOL202/could-not-find-function.html)
+:::
+
+## Self-containedness
+
+<br>
+
+:::: columns
+::: {.column width="50%" }
+
+<br>
+<br>
+
+Will [my code]{.text-highlight-midnightGreen} run on [your]{.text-highlight-prussian_blue} machine?
+
+Will [my code]{.text-highlight-midnightGreen} run [in 10 years]{.text-highlight-satinSheenGold}?
+
+:::
+
+::: {.column width="49%" .text-center}
+::: {.text-center .text-smaller}
+*Image not reproduced in this archive copy (third-party material). Source: [illustration of {renv}, credited to @allison_horst](https://twitter.com/allison_horst)*
+:::
+
+The [{renv} package](https://rstudio.github.io/renv/index.html) will make sure it will! 
+
+:::
+::::
+
+::: footer
+Artwork by [@allison_horst](https://twitter.com/allison_horst)
+:::
+
+
+## Packages and versions
+
+### Normal setup -no {renv}
+
+```{mermaid}
+%%| label: mermaid-no_renv
+flowchart TD
+    subgraph R-4.4
+        direction TB
+        subgraph Machine library
+        ggplot2-4.0.0
+        end
+        subgraph Project1
+        end
+        subgraph Project2
+        end
+        subgraph Project3
+        end
+        ggplot2-4.0.0 --> Project1
+        ggplot2-4.0.0 --> Project2
+        ggplot2-4.0.0 --> Project3
+    end
+```
+
+## Packages and versions
+
+### with {renv}
+
+```{mermaid}
+%%| label: mermaid-renv
+flowchart TD
+    subgraph R-4.4
+        direction TB
+        subgraph Machine-library
+        direction LR
+        ggplot2-4.0.0
+        ggplot2-3.5.0
+        ggplot2-3.2.0
+        end
+        subgraph Project1
+        _ggplot2-4.0.0_
+        end
+        subgraph Project2
+        _ggplot2-3.5.0_
+        end
+        subgraph Project3
+        _ggplot2-3.2.0_
+        end
+        Machine-library --> Project1
+        Machine-library --> Project2
+        Machine-library --> Project3
+    end
+```
+
+
+## [Practical Exercise]{.text-size-heading2} {.exercise .text-center}
+
+<br>
+
+::: {.blockquote}
+1. Install the [{renv} package](https://rstudio.github.io/renv/index.html)
+2. Make a new project and initialize {renv} with `renv::init()`
+3. Create a snapshot with `renv::snapshot()`
+:::
+
+`r countdown(minutes = 15)`
+
+## {renv} issues
+
+- it is not only rainbows and butterflies!
+- sometimes your projects differ in ways that are hard to track
+  - R version
+  - system libraries
+  - OS differences
+- check this [cool presentation](https://youtu.be/l01u7Ue9pIQ?si=YGjUEixHDlbkDppC) by Shannon Pileggi
+
+## A more advanced solution 
+
+What if we share the [whole Operating System]{.text-highlight-wisteria} as well?
+
+:::: columns
+::: {.column width="39%" }
+
+::: {.text-center .text-smaller}
+*Image not reproduced in this archive copy (third-party material). Source: [Docker logo (Docker, Inc.)](https://www.docker.com/)*
+:::
+
+:::
+
+::: {.column width="60%"}
+
+::: {.text-center .text-smaller}
+*Image not reproduced in this archive copy (third-party material). Source: [statworx blog, Running your R script in Docker](https://www.statworx.com/en/content-hub/blog/running-your-r-script-in-docker)*
+:::
+
+:::
+::::
+
+Read more about it [here](https://hosting.analythium.io/best-practices-for-r-with-docker/) and check out the [{rix} R package](https://docs.ropensci.org/rix/)
+
+::: footer
+Icon by [icon-icons.com](https://icon-icons.com/icon/docker-official-logo/169250); artwork by [@statworx](https://www.statworx.com/en/)
+:::
+
+## Key takeaways
+
+::: {.incremental}
+
+1. **R Projects are essential** - Always start with an `.Rproj` file for portable workflows
+2. **Structure matters** - Organize with `Data/Input/`, `Data/Processed/`, `R/`, `Outputs/`
+3. **Use `{here}` for paths** - Make your code portable across computers and collaborators
+4. **Document everything** - Clear README files, meaningful comments, and descriptive folder names
+5. **Separate raw and processed data** - Never modify original data files
+6. **Reproducibility requires planning** - Self-contained projects enable collaboration and future-proofing
+
+:::
+
+## [Peer Debrief]{.text-size-heading2} {.exercise .text-center}
+
+<br>
+
+::: {.blockquote}
+1. Discuss in your group: "[What is the essential idea or mechanism we learned in this session?]{.text-highlight-asparagus}"
+2.  Complete the [Template](https://github.com/orgs/CUNI-SPRouT/discussions/12#discussion-9165349) collaboratively
+3. Post your group’s Debrief as a reply [to the following post](https://github.com/orgs/CUNI-SPRouT/discussions/12#discussioncomment-15041078)
+:::
+
+`r countdown(minutes = 10)`
+
+# [Mini Project]{.bold .r-fit-text} {.title}
+
+## Day 1 Mini-Project
+
+**Your challenge:**
+
+Transform a poorly organized project into a well-structured, reproducible analysis!
+
+**What you'll fix:**
+
+- [Project structure]{.text-highlight-prussian_blue}: Add `.Rproj`, create logical folders (`Data/Input/`, `R/`, `Outputs/`)
+- [File paths]{.text-highlight-asparagus}: Replace `C:/Users/...` with `here::here()`
+- [Documentation]{.text-highlight-tea_green}: Add README, explain workflow and file purposes
+- [Organization]{.text-highlight-moonstone}: Separate raw/processed data, organize scripts
+
+## [Mini Project]{.text-size-heading2} {.exercise .text-center}
+
+<br>
+
+:::{.blockquote}
+1. Download the [Day1-mini_project](https://github.com/CUNI-SPRouT/Day1-mini_project) from GitHub
+2. In your groups, diagnose what is wrong with this project
+3. Apply what you learned today to fix the issues
+4. Document what was wrong and what you fixed
+5. **Post to [GitHub Discussions](https://github.com/orgs/CUNI-SPRouT/discussions/11):**
+   - Output of `fs::dir_tree()`
+   - One example fixed script showing `{here}` usage
+:::
+
+`r countdown(minutes = 20)`
+
+# [Outro]{.bold .r-fit-text} {.title}
+
+## Key takeaways
+
+::: {.incremental}
+
+1. **Reproducibility is a spectrum** - Start where you are and gradually improve your practices
+2. **R Projects provide self-contained workspaces** - Always use `.Rproj` files for isolation and portability
+3. **Folder structure enables organization** - `Data/Input/`, `Data/Processed/`, `R/`, `Outputs/` creates clarity
+4. **The `{here}` package solves path problems** - Use `here::here()` instead of `setwd()` or absolute paths
+5. **Separate raw and processed data** - Protect original data; derive everything else programmatically
+6. **Documentation is part of the workflow** - README files and clear comments make projects understandable
+7. **Compartmentalization supports reproducibility** - Self-contained projects with managed dependencies enable collaboration
+
+:::
+
+## Resources
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+### 📚 **Learning Materials**
+
+- [What They Forgot to Teach You About R](https://rstats.wtf/)
+- [R for Data Science (2e)](https://r4ds.hadley.nz/)
+- [Project-oriented workflow](https://www.tidyverse.org/blog/2017/12/workflow-vs-script/)
+- [{here} package documentation](https://here.r-lib.org/)
+
+:::
+
+::: {.column width="50%"}
+
+### 🛠️ **Tools & Helpers**
+
+- [RStudio](https://posit.co/products/open-source/rstudio/)
+- [{usethis}](https://usethis.r-lib.org/)
+- [{here}](https://here.r-lib.org/)
+- [{fs}](https://fs.r-lib.org/)
+
+:::
+
+::::
+
+## SPROuT
+
+This presentation is part of the [SPROuT](https://github.com/CUNI-SPRouT) taught at Charles University.
+
+```{r}
+#| label: sprout-logo-outro
+include_local_figure("Logos/sprout_logo_nobg.png")
+```
+
+## About me
+
+:::: {.columns}
+
+::: {.column width="25%"}
+```{r}
+#| label: personal sticker
+include_local_figure("About/Ondrej_Mottl-transparent-shadow.png")
+```
+
+```{r}
+#| label: linktree QR reuse
+include_local_figure("QR/qr_personal_web.svg")
+```
+:::
+
+::: {.column width="5%"}
+:::
+
+::: {.column width="70%"}
+[Ondřej Mottl]{.bold .r-fit-text .text-color-black}
+
+Assistant Professor at [Charles University](https://cuni.cz/UK-1.html)
+
+Head of the 🧑‍💻 [Laboratory of Quantitative Ecology](https://ondrejmottl.github.io/lab/about_the_lab.html)
+
+* 📧 Ondrej.mottl(at)gmail.com
+* 🦋 [ondrejmottl.bsky.social](https://bsky.app/profile/ondrejmottl.bsky.social)
+* 🐱 [Github](https://github.com/OndrejMottl)
+* 🆔 [ORCID](https://orcid.org/0000-0002-9796-5081)
+* 🌐 [Personal webpage](https://ondrejmottl.github.io/)
+:::
+
+::::

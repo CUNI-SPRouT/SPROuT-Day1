@@ -1,0 +1,116 @@
+# Build the Pages site of this repository from its releases.
+#
+# The site holds only released material: current/ (the release marked
+# "Latest" on GitHub) and releases/<tag>/ (every published release). A push
+# to main publishes nothing. This workflow runs only on main, started by
+# release.yml after a release or by hand (for example after another release
+# is marked "Latest").
+#
+# This file is shared by all SPROuT Day repositories and maintained in one
+# place by the teachers; do not change it in one repository only.
+
+name: Build the site from the releases
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.redeploy.outputs.page_url || steps.deploy.outputs.page_url }}
+
+    steps:
+      - name: Run only on main
+        shell: bash
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "ERROR: run this workflow on main, not on ${GITHUB_REF}" >&2
+            exit 1
+          fi
+
+      - name: Check out every tag
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: List the published releases
+        id: releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tags="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 \
+            --json tagName,isDraft \
+            --jq '.[] | select(.isDraft | not) | .tagName' | tr '\n' ' ')"
+          latest="$(gh release view --repo "$GITHUB_REPOSITORY" \
+            --json tagName --jq .tagName || true)"
+          if [ -z "$tags" ] || [ -z "$latest" ]; then
+            echo "ERROR: no published release to build the site from" >&2
+            exit 1
+          fi
+          echo "Releases: $tags"
+          echo "Latest: $latest"
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+
+      - name: Build the site from the releases
+        shell: bash
+        env:
+          TAGS: ${{ steps.releases.outputs.tags }}
+          LATEST: ${{ steps.releases.outputs.latest }}
+          DEPLOY_MARKER: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          # TAGS is a space-separated list; the script checks each name.
+          # shellcheck disable=SC2086
+          bash .github/scripts/assemble_pages.sh _site "$LATEST" $TAGS
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v5
+
+      # The marker file has a new address in every run, so no cache can
+      # answer for it: finding it proves that this run's site is live.
+      - name: Check that this run's site is live
+        id: verify
+        continue-on-error: true
+        shell: bash
+        env:
+          PAGE_URL: ${{ steps.deploy.outputs.page_url }}
+          LATEST: ${{ steps.releases.outputs.latest }}
+          MARKER: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: bash .github/scripts/check_pages.sh
+
+      - name: Deploy again if the site was stale
+        id: redeploy
+        if: steps.verify.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+
+      - name: Check again after the second deployment
+        if: steps.verify.outcome == 'failure'
+        shell: bash
+        env:
+          PAGE_URL: ${{ steps.redeploy.outputs.page_url }}
+          LATEST: ${{ steps.releases.outputs.latest }}
+          MARKER: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: bash .github/scripts/check_pages.sh

@@ -1,0 +1,32 @@
+# Start the site build after a release of this repository.
+#
+# This file is shared by all SPROuT Day repositories and maintained in one
+# place by the teachers; do not change it in one repository only.
+#
+# A release runs on its tag. The site is built on main instead (pages.yml),
+# so this workflow only starts that build. Started with the workflow token,
+# a workflow_dispatch event still starts a run (GitHub's exception to the
+# rule that the token's events start no workflows).
+
+name: Start the site build after a release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  start-site-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start the site build on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+          echo "Started pages.yml on main for release ${GITHUB_REF_NAME}"
